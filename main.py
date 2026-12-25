@@ -22,6 +22,10 @@ MAX_CHARS = 140
 
 def validate(text):
     """Return the text unchanged, or raise if it breaks the gate rules."""
+    if not isinstance(text, str):
+        raise TypeError("entry must be a string, got %s" % type(text).__name__)
+    if any(ord(char) < 32 or ord(char) == 127 for char in text):
+        raise ValueError("entry must not contain control characters")
     if not text.strip():
         raise ValueError("entry must not be blank")
     if text != text.strip():
@@ -30,7 +34,8 @@ def validate(text):
         raise ValueError("entry must be a single line")
     if len(text) > MAX_CHARS:
         raise ValueError(
-            "entry is %d characters, over the %d limit" % (len(text), MAX_CHARS)
+            "entry is %d characters, %d over the %d limit; shorten it"
+            % (len(text), len(text) - MAX_CHARS, MAX_CHARS)
         )
     return text
 
